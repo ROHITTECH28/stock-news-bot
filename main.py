@@ -9,7 +9,7 @@ app = Flask('')
 
 @app.route('/')
 def home():
-  return 'Bot is Live and Tracking Indian News!'
+  return 'Bot is Active and Running!'
 
 
 def run_flask():
@@ -17,14 +17,16 @@ def run_flask():
 
 
 # ================= Configuration =================
-# Token ko 2 tukdo me baant diya taaki GitHub security isse pakad na sake
 part1 = '8679560837:'
 part2 = 'AAFcnTv0MmdDWi-_Pz9bN_1N29DB6BTBpw4'
 TELEGRAM_BOT_TOKEN = part1 + part2
 
+# Aapki Verified Telegram Chat ID
 TELEGRAM_CHAT_ID = '853391606'
 
+# Google News Feed URL
 RSS_URL = 'https://news.google.com/rss/search?q=stock+market+india&hl=en-IN&gl=IN&ceid=IN:en'
+
 seen_news = set()
 
 
@@ -33,7 +35,8 @@ def send_telegram_msg(message):
   payload = {'chat_id': TELEGRAM_CHAT_ID, 'text': message, 'parse_mode': 'HTML'}
   try:
     res = requests.post(url, json=payload)
-    print(f'Telegram Status: {res.status_code} - {res.text}')
+    print(f'Telegram Status Code: {res.status_code}')
+    print(f'Telegram Response: {res.text}')
   except Exception as e:
     print(f'Telegram Error: {e}')
 
@@ -49,8 +52,8 @@ def check_google_news():
       },
   )
 
-  # Top 3 latest news
-  for entry in feed.entries[:3]:
+  # Top 2 latest news
+  for entry in feed.entries[:2]:
     news_id = entry.link
     if news_id not in seen_news:
       seen_news.add(news_id)
@@ -66,13 +69,13 @@ flask_thread = Thread(target=run_flask)
 flask_thread.daemon = True
 flask_thread.start()
 
-# 2. Telegram Start Alert
-send_telegram_msg('🚀 Bot Started Successfully! Tracking Market News...')
+# 2. Test Alert (Deploy hote hi sabse pehle ye aayega)
+send_telegram_msg('🚀 <b>Bot Live Ho Gaya Hai!</b> Message aa gaya matlab sab sahi hai.')
 
-# 3. Main News Checking Loop
+# 3. Main Loop
 while True:
   try:
     check_google_news()
   except Exception as e:
     print(f'Error: {e}')
-  time.sleep(120)
+  time.sleep(60)
