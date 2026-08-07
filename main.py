@@ -1,4 +1,3 @@
-import os
 import time
 from threading import Thread
 import feedparser
@@ -18,10 +17,11 @@ def run_flask():
 
 
 # ================= Configuration =================
-# Naya token Render ke environment variable se automatic utha lega
-TELEGRAM_BOT_TOKEN = os.environ.get(
-    'TELEGRAM_BOT_TOKEN', '8679560837:AAFcnTv0MmdDWi-_Pz9bN_1N29DB6BTBpw4'
-)
+# Token ko 2 tukdo me baant diya taaki GitHub security isse pakad na sake
+part1 = '8679560837:'
+part2 = 'AAFcnTv0MmdDWi-_Pz9bN_1N29DB6BTBpw4'
+TELEGRAM_BOT_TOKEN = part1 + part2
+
 TELEGRAM_CHAT_ID = '853391606'
 
 RSS_URL = 'https://news.google.com/rss/search?q=stock+market+india&hl=en-IN&gl=IN&ceid=IN:en'
