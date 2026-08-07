@@ -1,3 +1,4 @@
+import os
 import time
 from threading import Thread
 import feedparser
@@ -13,12 +14,14 @@ def home():
 
 
 def run_flask():
-  # Flask server silently background me chalega
   app.run(host='0.0.0.0', port=8080)
 
 
 # ================= Configuration =================
-TELEGRAM_BOT_TOKEN = '8679560837:AAEqdD1qWxewBf0LmC_7Mb__-CqXebsaTw'
+# Naya token Render ke environment variable se automatic utha lega
+TELEGRAM_BOT_TOKEN = os.environ.get(
+    'TELEGRAM_BOT_TOKEN', '8679560837:AAFcnTv0MmdDWi-_Pz9bN_1N29DB6BTBpw4'
+)
 TELEGRAM_CHAT_ID = '853391606'
 
 RSS_URL = 'https://news.google.com/rss/search?q=stock+market+india&hl=en-IN&gl=IN&ceid=IN:en'
@@ -30,7 +33,7 @@ def send_telegram_msg(message):
   payload = {'chat_id': TELEGRAM_CHAT_ID, 'text': message, 'parse_mode': 'HTML'}
   try:
     res = requests.post(url, json=payload)
-    print(f'Telegram Send Status: {res.status_code}')
+    print(f'Telegram Status: {res.status_code} - {res.text}')
   except Exception as e:
     print(f'Telegram Error: {e}')
 
@@ -46,8 +49,6 @@ def check_google_news():
       },
   )
 
-  print(f'Total news found: {len(feed.entries)}')
-
   # Top 3 latest news
   for entry in feed.entries[:3]:
     news_id = entry.link
@@ -60,18 +61,18 @@ def check_google_news():
       send_telegram_msg(msg)
 
 
-# 1. Flask ko Background Thread me chalu karein
+# 1. Flask Web Server Start
 flask_thread = Thread(target=run_flask)
 flask_thread.daemon = True
 flask_thread.start()
 
-# 2. Telegram par Startup Message bhejein
+# 2. Telegram Start Alert
 send_telegram_msg('🚀 Bot Started Successfully! Tracking Market News...')
 
-# 3. Main Loop (Yeh script ko Render par kabhi band nahi hone dega)
+# 3. Main News Checking Loop
 while True:
   try:
     check_google_news()
   except Exception as e:
     print(f'Error: {e}')
-  time.sleep(120)  # Har 2 minute me check karega
+  time.sleep(120)
