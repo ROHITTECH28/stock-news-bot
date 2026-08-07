@@ -1,8 +1,8 @@
+import time
+from threading import Thread
 import feedparser
 from flask import Flask
-from threading import Thread
 import requests
-import time
 
 app = Flask('')
 
@@ -18,25 +18,15 @@ def run():
 
 def keep_alive():
   t = Thread(target=run)
+  t.daemon = True
   t.start()
 
 
-keep_alive()
-
 # ================= Configuration =================
-TELEGRAM_BOT_TOKEN = (
-    '8679560837:AAEqjdD1qWxewBf0LmC_7Mb__-CqXebsaTw'  # <-- Yahan apna POORA BOT TOKEN daalein
-)
+TELEGRAM_BOT_TOKEN = '8679560837:AAEqjdD1qWxewBf0LmC_7Mb__-CqXebsaTw'
 TELEGRAM_CHAT_ID = '853391606'
 
-# User-Agent lagaya hai taaki Google block na kare
-HEADERS = {
-    'User-Agent': (
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-    )
-}
 RSS_URL = 'https://news.google.com/rss/search?q=stock+market+india&hl=en-IN&gl=IN&ceid=IN:en'
-
 seen_news = set()
 
 
@@ -52,7 +42,6 @@ def send_telegram_msg(message):
 
 def check_google_news():
   print('Fetching news from Google...')
-  # Feedparser me user-agent pass kar rahe hain
   feed = feedparser.parse(
       RSS_URL,
       request_headers={
@@ -64,23 +53,31 @@ def check_google_news():
 
   print(f'Total entries found: {len(feed.entries)}')
 
-  for entry in feed.entries[:5]:  # Top 5 news
+  for entry in feed.entries[:3]:  # Top 3 latest news
     news_id = entry.link
     if news_id not in seen_news:
       seen_news.add(news_id)
       title = entry.title
       link = entry.link
 
-      msg = f'📰 <b>Market News Alert</b>\n\n<b>{title}</b>\n\n🔗 <a href="{link}">Read Story</a>'
+      msg = f'📰 <b>Indian Market News Alert</b>\n\n<b>{title}</b>\n\n🔗 <a href="{link}">Read Full Story</a>'
       send_telegram_msg(msg)
 
 
-# ================= Main Loop =================
-send_telegram_msg('🔄 Bot Restarted! Checking for latest market news...')
+def news_loop():
+  send_telegram_msg('🔄 Bot Started! Checking Indian Market News...')
+  while True:
+    try:
+      check_google_news()
+    except Exception as e:
+      print(f'Error in news loop: {e}')
+    time.sleep(120)  # Har 2 minute me check karega
 
-while True:
-  try:
-    check_google_news()
-  except Exception as e:
-    print(f'Error in news check: {e}')
-  time.sleep(120)  # Har 2 minute me check karega
+
+# 1. Flask Web Server Start
+keep_alive()
+
+# 2. News Check Loop Start
+news_thread = Thread(target=news_loop)
+news_thread.daemon = True
+news_thread.start()
