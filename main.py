@@ -25,7 +25,7 @@ keep_alive()
 
 # ================= Configuration =================
 TELEGRAM_BOT_TOKEN = (
-    '8679560837:AAEqdD7...'  # <-- Yahan apna POORA BOT TOKEN daalein
+    '8679560837:AAEqjdD1qWxewBf0LmC_7Mb__-CqXebsaTw'  # <-- Yahan apna POORA BOT TOKEN daalein
 )
 TELEGRAM_CHAT_ID = '853391606'
 
